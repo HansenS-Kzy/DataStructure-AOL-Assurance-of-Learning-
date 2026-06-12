@@ -1,0 +1,227 @@
+#include<stdio.h>
+#include<stdlib.h>
+#include<string.h>
+
+//bikin struct
+struct data{
+	char slang[100];
+	char description[1000];
+	
+	data *left, *right;
+}*root = NULL;
+
+//buat data barunya
+data* createnode(const char *slang, const char *description){
+	data *newnode = (data*)malloc(sizeof(data));
+	
+	strcpy(newnode -> slang, slang);
+	strcpy(newnode -> description, description);
+	
+	newnode -> left = newnode -> right = NULL;
+	
+	return newnode;
+}
+
+//insert data
+data *insert(data *tree, const char *slang, const char *description){
+	data *temp = createnode(slang,description);
+	
+	if(!tree){
+		return temp;
+	}
+	else if(strcmp(slang, tree -> slang) < 0){
+		tree -> left = insert(tree -> left, slang, description);
+	}
+	else if(strcmp(slang, tree -> slang) > 0){
+		tree -> right = insert(tree -> right, slang, description);
+	}
+	
+	return tree;
+	
+}
+
+
+//searching data
+data *search(data *tree, const char *slang){
+	if(!tree){
+		return NULL;
+	}
+	else if(strcmp(slang, tree -> slang) == 0){
+		return tree;
+	}
+	else if(strcmp(slang, tree -> slang) < 0){
+		 search(tree -> left, slang);
+	}
+	else if(strcmp(slang, tree -> slang) > 0){
+		 search(tree -> right, slang);
+	}
+}
+
+void search_prefix(data *tree, const char *word,int *count){
+
+	if (tree == NULL){
+		return;
+	}
+	else {
+		if(strncmp(word, tree -> slang, strlen(word)) == 0){
+		(*count)++;
+		printf("%d. %s\n",*count,tree -> slang);
+		
+		}
+	}
+	search_prefix(tree -> left,word,count);
+	search_prefix(tree -> right,word,count);
+}
+
+
+void createslang(data **root){
+	system("cls");
+	char slang[100],description[1000];
+	int word = 1;
+	
+	
+	while(1){
+		printf("Input a new slang word [Must be more than 1 characters and contains no space]: ");
+		scanf("%s",slang);while(getchar() != '\n');
+        
+		 if (strlen(slang) <= 1) {
+            continue;
+        } else if (strchr(slang, ' ') != NULL) {
+            continue;
+        } else {
+            break;  
+        }
+	
+	}
+	
+	data *curr = search(*root, slang);
+
+		while(1){
+		 printf("Input a new slang word description [Must be more than 2 words]: ");
+		 scanf("%[^\n]",description);getchar();
+		 
+		 
+		 for(int i = 0 ; description[i] ; i++){
+		 	if(description[i] == ' ') word++;
+		 }
+		 if(word <= 2){
+		 	word = 1;
+		 	continue;
+		}
+		else{
+			break;
+		}
+
+	}
+	
+	if(curr == NULL){
+		*root = insert(*root,slang,description);
+		printf("Successfully released new slang word.\n");
+	}else{
+		strcpy(curr->description, description);
+        printf("Successfully updated a slang word.\n");
+	}
+
+printf("press enter to continue..\n");
+getchar();
+}
+
+void printpreorder(data *curr,int *count){
+	if(curr != NULL){
+		(*count)++;
+		printf("%d. Slang word : %s\n",*count,curr -> slang);
+		printpreorder(curr -> left,count);
+		printpreorder(curr -> right,count);
+	}
+	
+}
+
+
+int main() {
+	
+	int choose;
+	
+	do{
+		printf("Slang Menu\n");
+		printf("============================\n");
+		printf("1. Create a new slang word\n");
+		printf("2. Search a slang word\n");
+		printf("3. View all slang word starting a certain prefix word\n");
+		printf("4. View all slang word\n");
+		printf("5. exit\n");
+		printf("Choose your menu : ");
+		scanf("%d",&choose);
+		
+		switch (choose){
+			case 1:{
+				createslang(&root);
+				break;
+			}
+			case 2:{
+				system("cls");
+				char sneak[100];
+				printf("input a slang word to be searched [Must be more than 1 characters and contains no space]: ");
+				scanf("%s",sneak);
+				while (getchar() != '\n'); 
+				
+				data *searching = search(root, sneak);
+				if(searching == NULL){
+					printf("There is no word \"%s\" in the dictionary.\n");
+				}
+				else{
+					printf("Slang word : %s\n",searching -> slang);
+					printf("Description : %s\n", searching -> description);
+				}
+				printf("Press enter to continue...\n");
+				getchar();
+				break;
+			}
+			case 3:{
+				system("cls");
+				char pref[100];
+				int count = 0;
+				printf("Input a prefix to be searched:");
+				scanf("%s",pref);
+				while (getchar() != '\n'); 
+				
+				if(root == NULL){
+					printf("there is word start with \"%s\".\n", pref);
+				}
+				else{
+				printf("Words starts with \"%s\":\n",pref);
+				search_prefix(root, pref,&count);
+				}
+				
+				
+				printf("Press enter to continue...\n");
+				getchar();
+				
+				break;
+			}
+			case 4:{
+				system("cls");
+				int count = 0;
+				if(root == NULL){
+					printf("There is no slang word in the dictionary!\n");
+				}
+				else{
+					printf("List of all slang words in the dictionary:\n");
+					printpreorder(root, &count);
+				}
+				while (getchar() != '\n'); 
+				printf("Press enter to continue...\n");
+				getchar();
+				break;
+			}
+			case 5:
+				printf("Thank you.... Have a nice day :D\n");
+			
+		}
+		
+		
+		
+		
+	}while(choose != 5);
+	
+	return 0;
+}
